@@ -1,0 +1,1202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0b1020" />
+  <meta name="description" content="Naitik's single-file HTML project hosting dashboard." />
+  <title>Naitik Workspace — HTML Project Host</title>
+  <style>
+    :root {
+      --bg: #090e1b;
+      --panel: #111a2c;
+      --panel-2: #162238;
+      --panel-3: #1b2942;
+      --line: rgba(159, 181, 219, .14);
+      --text: #eef4ff;
+      --muted: #93a4c0;
+      --accent: #6e9cff;
+      --accent-2: #42d9c5;
+      --danger: #ff7188;
+      --success: #55d6a2;
+      --warning: #ffbf69;
+      --shadow: 0 22px 65px rgba(0, 0, 0, .35);
+      --radius: 18px;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-height: 100%; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 80% 0%, rgba(72, 108, 190, .16), transparent 31rem),
+        radial-gradient(circle at 0% 80%, rgba(43, 190, 172, .08), transparent 28rem),
+        var(--bg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    a { color: inherit; }
+    .hidden { display: none !important; }
+    .muted { color: var(--muted); }
+    .eyebrow { color: #8ba9e8; text-transform: uppercase; letter-spacing: .13em; font-size: 10px; font-weight: 800; }
+    .primary-btn, .secondary-btn, .ghost-btn, .danger-btn {
+      border: 1px solid transparent; border-radius: 12px; padding: 10px 14px;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      font-weight: 750; font-size: 13px; transition: .18s ease; white-space: nowrap;
+    }
+    .primary-btn { background: linear-gradient(135deg, #729cff, #527ee8); color: white; box-shadow: 0 8px 24px rgba(86, 128, 235, .22); }
+    .primary-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .secondary-btn { background: rgba(110, 156, 255, .12); border-color: rgba(110, 156, 255, .25); color: #c9d9ff; }
+    .secondary-btn:hover, .ghost-btn:hover { background: rgba(110, 156, 255, .18); }
+    .ghost-btn { background: rgba(255,255,255,.035); border-color: var(--line); color: #d7e1f5; }
+    .danger-btn { background: rgba(255, 113, 136, .12); border-color: rgba(255, 113, 136, .25); color: #ff9cac; }
+    .danger-btn:hover { background: rgba(255, 113, 136, .2); }
+    button:disabled { opacity: .55; cursor: not-allowed; transform: none !important; }
+    .icon-btn { width: 38px; height: 38px; display: inline-grid; place-items: center; border-radius: 11px; color: #bdcbe3; background: rgba(255,255,255,.045); border: 1px solid var(--line); font-size: 18px; }
+    .icon-btn:hover { background: rgba(255,255,255,.09); }
+    .field { display: grid; gap: 7px; min-width: 0; }
+    .field label { color: #b5c3da; font-size: 12px; font-weight: 750; }
+    .field input, .field textarea, .field select, .toolbar-input {
+      width: 100%; color: var(--text); background: #0b1425; border: 1px solid rgba(158, 181, 220, .2);
+      border-radius: 11px; padding: 11px 12px; outline: none; transition: border .15s, box-shadow .15s;
+    }
+    .field input:focus, .field textarea:focus, .field select:focus, .toolbar-input:focus { border-color: rgba(110,156,255,.8); box-shadow: 0 0 0 3px rgba(110,156,255,.12); }
+    input::placeholder, textarea::placeholder { color: #62738f; }
+    .field textarea { min-height: 120px; resize: vertical; line-height: 1.55; }
+    .field select option { background: #111a2c; }
+    .login-screen { min-height: 100vh; display: grid; place-items: center; padding: 24px; }
+    .login-card { width: min(430px, 100%); padding: 34px; border: 1px solid var(--line); border-radius: 25px; background: linear-gradient(145deg, rgba(23,35,57,.96), rgba(13,21,37,.97)); box-shadow: var(--shadow); }
+    .brand-mark { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 17px; background: linear-gradient(135deg, #6f9dff, #39d2c2); color: #071222; font-weight: 950; font-size: 21px; box-shadow: 0 12px 28px rgba(71,130,240,.2); }
+    .login-card h1 { margin: 20px 0 6px; font-size: 27px; letter-spacing: -.04em; }
+    .login-card > p { margin: 0 0 25px; line-height: 1.55; color: var(--muted); font-size: 13px; }
+    .login-form { display: grid; gap: 15px; }
+    .login-form .primary-btn { width: 100%; padding: 13px; margin-top: 4px; }
+    .login-note { font-size: 11px; line-height: 1.5; color: #71839f; margin-top: 18px; }
+    .login-error { color: #ff9cac; font-size: 12px; min-height: 16px; }
+    .app-shell { min-height: 100vh; }
+    .sidebar {
+      position: fixed; z-index: 30; inset: 0 auto 0 0; width: 252px; padding: 23px 16px;
+      display: flex; flex-direction: column; background: rgba(12, 19, 34, .94); border-right: 1px solid var(--line);
+      backdrop-filter: blur(20px); transition: transform .22s ease;
+    }
+    .sidebar-brand { display: flex; align-items: center; gap: 12px; padding: 0 10px 26px; }
+    .sidebar-brand .brand-mark { width: 40px; height: 40px; border-radius: 13px; font-size: 16px; }
+    .sidebar-brand strong { display: block; font-size: 14px; letter-spacing: -.02em; }
+    .sidebar-brand small { display: block; color: var(--muted); margin-top: 3px; font-size: 10px; }
+    .nav-caption { margin: 13px 11px 9px; color: #687a97; font-size: 10px; font-weight: 850; letter-spacing: .15em; text-transform: uppercase; }
+    .nav-link { width: 100%; display: flex; gap: 12px; align-items: center; padding: 12px 13px; margin: 3px 0; border: 1px solid transparent; border-radius: 12px; color: #9eafc9; background: transparent; text-align: left; font-size: 13px; font-weight: 700; }
+    .nav-link .nav-icon { width: 22px; text-align: center; font-size: 17px; }
+    .nav-link:hover { color: white; background: rgba(255,255,255,.045); }
+    .nav-link.active { color: #eaf1ff; background: linear-gradient(90deg, rgba(110,156,255,.2), rgba(110,156,255,.07)); border-color: rgba(110,156,255,.16); box-shadow: inset 3px 0 #6e9cff; }
+    .sidebar-bottom { margin-top: auto; padding: 13px 9px 0; border-top: 1px solid var(--line); }
+    .user-mini { display: flex; align-items: center; gap: 10px; padding: 8px 3px 13px; min-width: 0; }
+    .avatar { flex: 0 0 34px; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 12px; background: rgba(66,217,197,.14); color: #76e9d9; font-size: 12px; font-weight: 900; }
+    .user-mini strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+    .user-mini small { display: block; color: var(--muted); font-size: 10px; margin-top: 3px; }
+    .sidebar-logout { width: 100%; justify-content: flex-start; }
+    .main-area { margin-left: 252px; min-height: 100vh; }
+    .topbar { height: 76px; display: flex; align-items: center; gap: 14px; padding: 0 34px; border-bottom: 1px solid var(--line); background: rgba(9,14,27,.5); backdrop-filter: blur(14px); position: sticky; top: 0; z-index: 20; }
+    .menu-toggle { display: none; }
+    .top-title { min-width: 0; }
+    .top-title strong { display: block; font-size: 14px; }
+    .top-title small { display: block; margin-top: 3px; color: var(--muted); font-size: 11px; }
+    .top-spacer { flex: 1; }
+    .secure-pill { color: #7ee0bd; background: rgba(85,214,162,.09); border: 1px solid rgba(85,214,162,.18); padding: 7px 10px; border-radius: 99px; font-size: 10px; font-weight: 800; }
+    .content { padding: 31px 34px 55px; max-width: 1500px; margin: 0 auto; }
+    .page { display: none; animation: fadeUp .2s ease; }
+    .page.active { display: block; }
+    @keyframes fadeUp { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+    .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 18px; margin-bottom: 25px; }
+    .page-heading h1 { margin: 7px 0 5px; font-size: clamp(24px, 3vw, 32px); letter-spacing: -.045em; }
+    .page-heading p { margin: 0; color: var(--muted); font-size: 13px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 17px; }
+    .stat-card { min-height: 160px; padding: 22px; border-radius: var(--radius); border: 1px solid var(--line); background: linear-gradient(145deg, rgba(24,37,60,.95), rgba(15,24,41,.95)); position: relative; overflow: hidden; }
+    .stat-card::after { content: ""; width: 120px; height: 120px; position: absolute; right: -25px; bottom: -53px; border-radius: 50%; background: var(--glow, rgba(110,156,255,.12)); filter: blur(2px); }
+
+    .stat-card { cursor: pointer; text-align: left; color: var(--text); font: inherit; width: 100%; }
+    .stat-card:hover { border-color: rgba(110,156,255,.5); transform: translateY(-2px); }
+    .dashboard-table-wrap { margin-top: 24px; padding: 18px; border: 1px solid var(--line); border-radius: 16px; background:
+    rgba(17,26,44,.85); }
+    .dashboard-table-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom:
+    14px; flex-wrap: wrap; }
+    .dashboard-table-heading h2 { margin: 0; font-size: 16px; }
+    .dashboard-table-scroll { width: 100%; overflow-x: auto; }
+    .dashboard-project-table { width: 100%; min-width: 850px; border-collapse: collapse; text-align: left; }
+    .dashboard-project-table th, .dashboard-project-table td { padding: 13px 12px; border-bottom: 1px solid var(--line);
+    font-size: 11px; vertical-align: middle; }
+    .dashboard-project-table th { color: #9aacc8; font-weight: 800; white-space: nowrap; background: rgba(255,255,255,.025);
+    }
+    .dashboard-project-table td { color: #d7e1f5; }
+    .dashboard-project-table tbody tr:hover { background: rgba(255,255,255,.035); }
+    .dashboard-project-table .table-project-name { font-weight: 750; color: #eef4ff; }
+    .dashboard-project-table .table-date { color: #aebed7; white-space: nowrap; }
+    .dashboard-project-table .table-empty { text-align: center; color: var(--muted); padding: 25px; }
+    .stat-icon { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 13px; background: rgba(110,156,255,.13); font-size: 18px; }
+    .stat-label { margin-top: 17px; color: #9aacc8; font-size: 12px; font-weight: 700; }
+    .stat-number { margin-top: 4px; font-size: 32px; font-weight: 850; letter-spacing: -.05em; }
+    .dashboard-footnote { margin-top: 23px; padding: 15px 17px; border: 1px solid var(--line); border-radius: 14px; color: #9aacc8; background: rgba(255,255,255,.025); font-size: 12px; }
+    .toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 22px 0 20px; }
+    .search-wrap { flex: 1 1 260px; min-width: 180px; position: relative; }
+    .search-wrap span { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: #7185a5; }
+    .toolbar-input { padding-left: 39px; min-height: 42px; font-size: 12px; }
+    .sort-select { min-width: 150px; min-height: 42px; padding: 9px 12px; background: #0b1425; border: 1px solid var(--line); border-radius: 11px; color: #cbd8ed; font-size: 12px; outline: none; }
+    .project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 15px; }
+    .project-card { padding: 17px; border: 1px solid var(--line); border-radius: 17px; background: linear-gradient(145deg, rgba(23,35,56,.9), rgba(14,23,39,.96)); min-width: 0; transition: .18s ease; position: relative; }
+    .project-card:hover { transform: translateY(-2px); border-color: rgba(110,156,255,.32); box-shadow: 0 12px 35px rgba(0,0,0,.16); }
+    .project-card-head { display: flex; justify-content: space-between; align-items: flex-start; }
+    .folder-icon { width: 46px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: linear-gradient(145deg, rgba(255,191,105,.18), rgba(255,191,105,.06)); color: #ffd18d; font-size: 22px; }
+    .project-card h3 { margin: 15px 0 5px; font-size: 14px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .project-meta { color: #8597b3; font-size: 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .project-bottom { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 15px; padding-top: 12px; border-top: 1px solid var(--line); }
+    .status-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 99px; padding: 5px 8px; font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .status-pill.active { color: #77e2b5; background: rgba(85,214,162,.1); }
+    .status-pill.blocked { color: #ff9aaa; background: rgba(255,113,136,.11); }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+    .star-value { color: #f7ca7a; font-size: 11px; font-weight: 800; }
+    .card-actions { display: flex; gap: 7px; margin-top: 12px; }
+    .card-actions button { flex: 1; padding: 8px 9px; font-size: 11px; }
+    .more-wrap { position: relative; }
+    .card-menu { position: absolute; z-index: 10; right: 0; top: 43px; width: 176px; padding: 6px; background: #18253b; border: 1px solid rgba(164,186,224,.2); border-radius: 12px; box-shadow: var(--shadow); }
+    .card-menu button { width: 100%; text-align: left; border: 0; background: transparent; color: #c8d5ea; padding: 9px 10px; border-radius: 8px; font-size: 11px; }
+    .card-menu button:hover { background: rgba(255,255,255,.07); }
+    .card-menu button.danger-item { color: #ff9cac; }
+    .empty-state { grid-column: 1 / -1; text-align: center; padding: 54px 20px; border: 1px dashed rgba(152,176,215,.24); border-radius: 18px; background: rgba(255,255,255,.018); }
+    .empty-state .empty-icon { font-size: 32px; }
+    .empty-state h3 { margin: 12px 0 5px; font-size: 15px; }
+    .empty-state p { color: var(--muted); font-size: 12px; margin: 0 0 15px; }
+    
+    .modal-backdrop { position: fixed; inset: 0; z-index: 100; display: none; align-items: center; justify-content: center; padding: 20px; background: rgba(2,6,15,.76); backdrop-filter: blur(9px); }
+    .modal-backdrop.show { display: flex; }
+    .modal { width: min(920px, 100%); max-height: min(90vh, 900px); display: flex; flex-direction: column; border: 1px solid rgba(165,187,225,.2); border-radius: 20px; background: #111b2d; box-shadow: 0 30px 100px rgba(0,0,0,.55); overflow: hidden; }
+    .modal.small { width: min(480px, 100%); }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 18px 21px; border-bottom: 1px solid var(--line); }
+    .modal-header h2 { margin: 0; font-size: 16px; }
+    .modal-header p { margin: 4px 0 0; font-size: 10px; color: var(--muted); }
+    .modal-body { overflow: auto; padding: 20px; }
+    .modal-footer { display: flex; justify-content: flex-end; gap: 9px; padding: 14px 20px; border-top: 1px solid var(--line); flex-wrap: wrap; }
+    .create-layout { display: grid; grid-template-columns: minmax(0,1fr) 240px; gap: 17px; }
+    .code-area { width: 100%; min-height: 310px; resize: vertical; border: 1px solid rgba(153,178,220,.2); border-radius: 12px; background: #08111f; color: #c9ddfa; padding: 13px; outline: none; font: 11px/1.6 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; tab-size: 2; }
+    .code-area:focus { border-color: rgba(110,156,255,.7); box-shadow: 0 0 0 3px rgba(110,156,255,.1); }
+    .code-area[readonly] { color: #9fb5d7; }
+    .code-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 9px; flex-wrap: wrap; margin: 8px 0 10px; }
+    .line-count { color: #87d9ca; font-size: 11px; font-weight: 800; }
+    .code-side-panel { padding: 15px; border: 1px solid var(--line); border-radius: 13px; background: rgba(255,255,255,.025); align-self: start; }
+    .code-side-panel h4 { margin: 0 0 12px; font-size: 12px; }
+    .domain-box { overflow-wrap: anywhere; padding: 10px; border-radius: 9px; color: #b9d0ff; background: #091323; border: 1px solid var(--line); font: 10px/1.5 ui-monospace, monospace; }
+    .helper-text { color: #8799b5; font-size: 10px; line-height: 1.55; margin-top: 9px; }
+    .details-grid { display: grid; grid-template-columns: minmax(0,1.5fr) minmax(240px,.85fr); gap: 17px; }
+    .subpanel { min-width: 0; padding: 15px; border: 1px solid var(--line); border-radius: 14px; background: rgba(255,255,255,.022); }
+    .subpanel + .subpanel { margin-top: 13px; }
+    .subpanel h3 { margin: 0 0 12px; font-size: 12px; }
+    .history-list { display: grid; gap: 8px; max-height: 205px; overflow: auto; }
+    .history-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 9px 10px; border-radius: 9px; background: rgba(255,255,255,.035); color: #b9c8df; font-size: 10px; }
+    .history-row small { color: #8497b4; }
+    .access-grid { display: grid; gap: 12px; }
+    .check-row { display: flex; align-items: center; gap: 9px; color: #c4d1e6; font-size: 11px; font-weight: 700; }
+    .check-row input { accent-color: #6e9cff; width: 15px; height: 15px; }
+    .detail-head-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+    .detail-head-actions .muted { font-size: 10px; margin-right: auto; }
+    .rating-control { display: flex; align-items: center; gap: 12px; }
+    .rating-control input { flex: 1; accent-color: #f7c46f; }
+    .rating-control output { color: #f7ca7a; min-width: 45px; font-weight: 850; font-size: 13px; text-align: right; }
+    .toast-stack { position: fixed; z-index: 200; right: 20px; bottom: 20px; display: grid; gap: 8px; pointer-events: none; }
+    .toast { min-width: 190px; max-width: min(370px, calc(100vw - 40px)); padding: 12px 15px; border-radius: 12px; border: 1px solid rgba(155,180,220,.2); background: #1a2941; color: #e7f0ff; font-size: 12px; box-shadow: var(--shadow); animation: fadeUp .2s ease; }
+    .toast.error { border-color: rgba(255,113,136,.35); color: #ffb0bd; }
+    .toast.success { border-color: rgba(85,214,162,.3); color: #8ce8c0; }
+    .loading-screen { min-height: 100vh; display: grid; place-items: center; padding: 25px; color: #b9c9e3; text-align: center; }
+    .spinner { width: 34px; height: 34px; border: 3px solid rgba(130,163,225,.2); border-top-color: #75a0ff; border-radius: 50%; animation: spin .8s linear infinite; margin: 0 auto 14px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .public-shell { min-height: 100vh; background: #080d18; }
+    .public-top { height: 62px; display: flex; align-items: center; gap: 12px; padding: 0 20px; border-bottom: 1px solid var(--line); background: #0e1728; }
+    .public-top strong { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+ .public-top .promo-link {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 14px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, #729cff, #527ee8);
+  border: 1px solid rgba(110,156,255,.35);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 750;
+  text-decoration: none;
+  text-align: center;
+  transition: .18s ease;
+  white-space: nowrap;
+}
+
+.public-top .promo-link:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.12);
+}
+    .public-frame-wrap { height: calc(100vh - 62px); background: white; }
+    .public-frame { display: block; width: 100%; height: 100%; border: 0; background: white; }
+    .public-message { min-height: calc(100vh - 62px); display: grid; place-items: center; padding: 25px; }
+    .public-message-card { max-width: 480px; padding: 30px; border-radius: 19px; text-align: center; background: #121e31; border: 1px solid var(--line); }
+    .public-message-card h1 { font-size: 22px; margin: 0 0 8px; }
+    .public-message-card p { color: #9cacc4; font-size: 12px; line-height: 1.6; }
+    .public-message-card .emoji { font-size: 34px; margin-bottom: 14px; }
+    .mobile-overlay { display: none; }
+    @media (max-width: 1000px) {
+      .sidebar { width: 225px; }
+      .main-area { margin-left: 225px; }
+      .topbar { padding: 0 23px; }
+      .content { padding: 26px 23px 45px; }
+      .create-layout { grid-template-columns: 1fr; }
+      .code-side-panel { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; align-items: center; }
+      .code-side-panel h4 { grid-column: 1 / -1; margin: 0; }
+    }
+    @media (max-width: 760px) {
+      .sidebar { transform: translateX(-105%); width: 270px; box-shadow: var(--shadow); }
+      .sidebar.open { transform: translateX(0); }
+      .mobile-overlay.show { display: block; position: fixed; inset: 0; z-index: 25; background: rgba(0,0,0,.55); }
+      .main-area { margin-left: 0; }
+      .menu-toggle { display: inline-grid; }
+      .topbar { height: 66px; padding: 0 15px; }
+      .content { padding: 23px 15px 38px; }
+      .secure-pill { display: none; }
+      .stats-grid { grid-template-columns: 1fr; gap: 11px; }
+      .stat-card { min-height: 128px; padding: 17px; }
+      .stat-label { margin-top: 10px; }
+      .stat-number { font-size: 28px; }
+      .page-heading { align-items: flex-start; flex-direction: column; }
+      .page-heading .primary-btn { width: 100%; }
+      .details-grid { grid-template-columns: 1fr; }
+      .project-grid { grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .login-card { padding: 25px 20px; }
+      .toolbar { gap: 8px; }
+      .search-wrap { flex-basis: 100%; }
+      .sort-select { flex: 1; min-width: 0; }
+      .toolbar > .primary-btn { flex: 1; }
+      .project-grid { grid-template-columns: 1fr; }
+      .modal-backdrop { padding: 8px; }
+      .modal { max-height: 95vh; border-radius: 15px; }
+      .modal-body { padding: 14px; }
+      .modal-footer { padding: 12px 14px; }
+      .modal-footer button { flex: 1; }
+      .code-area { min-height: 260px; }
+      .code-side-panel { grid-template-columns: 1fr; }
+      .public-top { padding: 0 12px; }
+      .public-top small { font-size: 9px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Login: Firebase Authentication validates credentials. No password is stored in this file. -->
+  <section id="loginScreen" class="login-screen">
+    <div class="login-card">
+      <div class="brand-mark">NJ</div>
+      <div class="eyebrow" style="margin-top:22px">Private workspace</div>
+      <h1>Welcome back</h1>
+      <p>Sign in to manage your single-file HTML projects, links and access schedules.</p>
+      <form id="loginForm" class="login-form">
+        <div class="field">
+          <label for="loginEmail">ID / Email</label>
+          <input id="loginEmail" type="email" autocomplete="username" value="naitikjainxyz9119@gmail.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">ID Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="Enter your password" required />
+        </div>
+        <div id="loginError" class="login-error" aria-live="polite"></div>
+        <button class="primary-btn" id="loginButton" type="submit">Sign in <span>→</span></button>
+      </form>
+      <div class="login-note">Protected sign-in is handled by Firebase Authentication. The password is never embedded in this HTML file.</div>
+    </div>
+  </section>
+
+  <div id="appShell" class="app-shell hidden">
+    <div id="mobileOverlay" class="mobile-overlay"></div>
+    <aside id="sidebar" class="sidebar">
+      <div class="sidebar-brand">
+        <div class="brand-mark">NJ</div>
+        <div><strong>Naitik Workspace</strong><small>Single-file HTML host</small></div>
+      </div>
+      <div class="nav-caption">Workspace</div>
+      <button class="nav-link active" data-page="dashboard"><span class="nav-icon">⌂</span>Home</button>
+      <button class="nav-link" data-page="files"><span class="nav-icon">▤</span>All Files</button>
+      <button class="nav-link" data-page="editor"><span class="nav-icon">⌕</span>Search &amp; Edit Files</button>
+      <div class="sidebar-bottom">
+        <div class="user-mini"><div class="avatar">NJ</div><div style="min-width:0"><strong id="sidebarEmail">Signed in</strong><small>Workspace owner</small></div></div>
+        <button id="logoutButton" class="ghost-btn sidebar-logout">↪ &nbsp; Sign out</button>
+      </div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar">
+        <button id="menuToggle" class="icon-btn menu-toggle" aria-label="Open menu">☰</button>
+        <div class="top-title"><strong id="topPageTitle">Home</strong><small id="topPageSubtitle">Your project overview</small></div>
+                <div class="top-spacer"></div>
+                <div class="secure-pill">● &nbsp; Secure workspace</div>
+                </header>
+                <div class="content">
+        <section id="page-dashboard" class="page active">
+          <div class="page-heading">
+            <div><div class="eyebrow">Overview</div><h1>Home Dashboard</h1><p>Your HTML projects at a glance.</p></div>
+          </div>
+                    <div class="stats-grid">
+                      <div class="stat-card" role="button" tabindex="0" data-stat-filter="all" style="--glow:rgba(110,156,255,.14)">
+                        <div class="stat-icon">▤</div>
+                        <div class="stat-label">Total Projects Created</div>
+                        <div class="stat-number" id="totalProjects">0</div>
+                      </div>
+                      <div class="stat-card" role="button" tabindex="0" data-stat-filter="active" style="--glow:rgba(85,214,162,.13)">
+                        <div class="stat-icon">↗</div>
+                        <div class="stat-label">Currently Active</div>
+                        <div class="stat-number" id="activeProjects">0</div>
+                      </div>
+                      <div class="stat-card" role="button" tabindex="0" data-stat-filter="blocked" style="--glow:rgba(255,113,136,.13)">
+                        <div class="stat-icon">⏸</div>
+                        <div class="stat-label">Temporarily Blocked</div>
+                        <div class="stat-number" id="blockedProjects">0</div>
+                      </div>
+                    </div>
+                    
+                    <div id="dashboardProjectTable" class="dashboard-table-wrap hidden" data-filter="all">
+                      <div class="dashboard-table-heading">
+                        <h2 id="dashboardTableTitle">All Projects</h2>
+                        <span class="muted" style="font-size:11px">Project details</span>
+                      </div>
+                      <div class="dashboard-table-scroll">
+                        <table class="dashboard-project-table">
+                          <thead>
+                            <tr>
+                              <th>Counting</th>
+                              <th>Project Name</th>
+                              <th>First Created Date</th>
+                              <th>Current Status</th>
+                              <th>Active Since / Active At</th>
+                              <th>Blocked At</th>
+                            </tr>
+                          </thead>
+                          <tbody id="dashboardProjectTableBody"></tbody>
+                        </table>
+                      </div>
+                    </div>
+        </section>
+
+        <section id="page-files" class="page">
+          <div class="page-heading">
+            <div><div class="eyebrow">Project library</div><h1>All Files</h1><p>Create, organize and share your HTML projects.</p></div>
+            <button class="primary-btn" data-action="create-project">＋ Create Project</button>
+          </div>
+          <div class="toolbar">
+            <div class="search-wrap"><span>⌕</span><input id="search-all" class="toolbar-input" type="search" placeholder="Search projects by name..." /></div>
+            <select id="sort-all" class="sort-select" aria-label="Sort projects"><option value="latest">Latest first</option><option value="oldest">Oldest first</option><option value="stars">Star ranking</option></select>
+          </div>
+          <div id="projectsGridAll" class="project-grid"></div>
+        </section>
+
+        <section id="page-editor" class="page">
+          <div class="page-heading">
+            <div><div class="eyebrow">Manage access</div><h1>Search &amp; Edit Files</h1><p>Find a project, edit its code and manage its availability timeline.</p></div>
+          </div>
+          <div class="toolbar">
+            <div class="search-wrap"><span>⌕</span><input id="search-edit" class="toolbar-input" type="search" placeholder="Search a project to edit..." /></div>
+            <select id="sort-edit" class="sort-select" aria-label="Sort projects"><option value="latest">Latest first</option><option value="oldest">Oldest first</option><option value="stars">Star ranking</option></select>
+          </div>
+          <div id="projectsGridEdit" class="project-grid"></div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <section id="publicShell" class="public-shell hidden">
+  <header class="public-top">
+  <div class="brand-mark" style="width:34px;height:34px;border-radius:10px;font-size:13px">NJ</div>
+  <strong>Powered by Naitik Jain</strong>
+  <a class="promo-link" href="https://naitikjain240725.vercel.app" target="_blank" rel="noopener noreferrer">
+    Ready to commission an extraordinary website? Let's converse on your vision'
+  </a>
+</header>
+    <div id="publicLoading" class="public-message"><div><div class="spinner"></div><div>Opening project preview...</div></div></div>
+    <div id="publicBlocked" class="public-message hidden"><div class="public-message-card"><div class="emoji">⏸</div><h1>Project temporarily unavailable</h1><p id="publicBlockedText">This project is currently blocked or its access period has ended.</p></div></div>
+    <div id="publicFrameWrap" class="public-frame-wrap hidden"><iframe id="publicFrame" class="public-frame" title="Shared HTML project preview" sandbox="allow-scripts allow-forms allow-modals" referrerpolicy="no-referrer"></iframe></div>
+  </section>
+
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-label="Project dialog"><div id="modalRoot" class="modal"></div></div>
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+    import { getDatabase, ref, get, set, update, onValue, push } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyATroMlelbeP3cK1JLCucj1xp9BPiXsq5A",
+      authDomain: "shear-website.firebaseapp.com",
+      databaseURL: "https://shear-website-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "shear-website",
+      storageBucket: "shear-website.firebasestorage.app",
+      messagingSenderId: "139283218621",
+      appId: "1:139283218621:web:26da0af657045d7a5077d4"
+    };
+
+    const $ = (id) => document.getElementById(id);
+    const state = { app: null, auth: null, db: null, user: null, projects: [], unsubscribeProjects: null, currentDetailId: null, menuProjectId: null };
+    let publicRouteTimer = null;
+    let publicUnsubscribe = null;
+      const pageInfo = {
+      dashboard: ["Home", "Your project overview"],
+      files: ["All Files", "Create and organize HTML projects"],
+      editor: ["Search & Edit Files", "Manage project code and availability"]
+      };
+
+    function esc(value) {
+      return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+    }
+    function toast(message, kind = "success") {
+      const node = document.createElement("div");
+      node.className = `toast ${kind}`;
+      node.textContent = message;
+      $("toastStack").appendChild(node);
+      window.setTimeout(() => node.remove(), 3300);
+    }
+    async function copyText(value, successMessage = "Copied") {
+      try {
+        if (navigator.clipboard && window.isSecureContext) await navigator.clipboard.writeText(value);
+        else {
+          const helper = document.createElement("textarea"); helper.value = value; helper.style.position = "fixed"; helper.style.opacity = "0";
+          document.body.appendChild(helper); helper.select();
+          const ok = document.execCommand("copy"); helper.remove();
+          if (!ok) throw new Error("Copy not available");
+        }
+        toast(successMessage);
+      } catch (error) { toast("Could not copy. Please select and copy manually.", "error"); }
+    }
+    function slugify(value) {
+      const clean = String(value || "project").toLowerCase().trim()
+        .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 52);
+      return clean || "project";
+    }
+    function shareUrl(slug) { return `${window.location.origin}${window.location.pathname}#/${encodeURIComponent(slug)}`; }
+    function countLines(code) { return code ? String(code).replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").length : 0; }
+    function dateLabel(timestamp) {
+      if (!timestamp) return "—";
+      return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(timestamp));
+    }
+    function toLocalInput(timestamp) {
+      if (!timestamp) return "";
+      const d = new Date(timestamp); const pad = (n) => String(n).padStart(2, "0");
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function fromLocalInput(value) { if (!value) return null; const n = new Date(value).getTime(); return Number.isFinite(n) ? n : null; }
+    function serialMap() {
+      const ordered = [...state.projects].sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0) || String(a.id).localeCompare(String(b.id)));
+      return new Map(ordered.map((p, index) => [p.id, index + 1]));
+    }
+    function isBlocked(project, now = Date.now()) {
+    if (project.manualBlocked) {
+    if (!project.unblockAt) return true;
+    
+    if (now < Number(project.unblockAt)) return true; if (project.reblockAt && now>= Number(project.reblockAt)) {
+      return true;
+      }
+    
+      return false;
+      }
+    
+      if (project.expiresAt && now >= Number(project.expiresAt)) {
+      return true;
+      }
+    
+      return false;
+      }
+    function statusText(project) { return isBlocked(project) ? "Temporarily blocked" : "Active"; }
+    function sortProjects(list, sort) {
+      const copy = [...list];
+      if (sort === "oldest") return copy.sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+      if (sort === "stars") return copy.sort((a, b) => (Number(b.star) || 0) - (Number(a.star) || 0) || (b.createdAt || 0) - (a.createdAt || 0));
+      return copy.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+    }
+    function renderStats() {
+      const now = Date.now();
+      $("totalProjects").textContent = state.projects.length;
+      $("activeProjects").textContent = state.projects.filter((p) => !isBlocked(p, now)).length;
+      $("blockedProjects").textContent = state.projects.filter((p) => isBlocked(p, now)).length;
+    }
+
+    function renderDashboardProjects(filter) {
+    const panel = $("dashboardProjectTable");
+    const body = $("dashboardProjectTableBody");
+    const now = Date.now();
+    
+    panel.dataset.filter = filter;
+    panel.classList.remove("hidden");
+    
+    const titles = {
+    all: "All Projects",
+    active: "Currently Active Projects",
+    blocked: "Temporarily Blocked Projects"
+    };
+    $("dashboardTableTitle").textContent = titles[filter] || titles.all;
+    
+    const numbers = serialMap();
+    
+    let list = [...state.projects].filter((project) => {
+    const blocked = isBlocked(project, now);
+    if (filter === "active") return !blocked;
+    if (filter === "blocked") return blocked;
+    return true;
+    });
+    
+    list.sort((a, b) =>
+    (a.createdAt || 0) - (b.createdAt || 0)
+    );
+    
+    if (!list.length) {
+    body.innerHTML = `<tr>
+      <td colspan="6" class="table-empty">No projects found.</td>
+    </tr>`;
+    return;
+    }
+    
+    body.innerHTML = list.map((project) => {
+    const blocked = isBlocked(project, now);
+    
+    let activeDate = "";
+    let blockedDate = "";
+    
+    if (blocked) {
+    activeDate = project.manualBlocked
+    ? project.unblockAt
+    : null;
+    } else {
+    activeDate = project.activeSince || (
+    project.manualBlocked && project.unblockAt
+    ? project.unblockAt
+    : project.createdAt
+    );
+    }
+    
+    if (project.manualBlocked) {
+    blockedDate = project.reblockAt || "";
+    } else {
+    blockedDate = project.expiresAt || "";
+    }
+    
+    const statusClass = blocked ? "blocked" : "active";
+    const statusLabel = blocked ? "Blocked" : "Active";
+    
+    return `
+    <tr>
+      <td>${numbers.get(project.id) || "—"}</td>
+      <td class="table-project-name">${esc(project.name || "Untitled Project")}</td>
+      <td class="table-date">${esc(dateLabel(project.createdAt))}</td>
+      <td>
+        <span class="status-pill ${statusClass}">
+          <i class="status-dot"></i>${statusLabel}
+        </span>
+      </td>
+      <td class="table-date">${activeDate ? esc(dateLabel(activeDate)) : ""}</td>
+      <td class="table-date">${blockedDate ? esc(dateLabel(blockedDate)) : ""}</td>
+    </tr>
+    `;
+    }).join("");
+    }
+    function projectCard(project, serial) {
+      const blocked = isBlocked(project);
+      const id = esc(project.id);
+      const status = blocked ? "blocked" : "active";
+      return `<article class="project-card" data-project-card="${id}" data-project-id="${id}">
+        <div class="project-card-head"><div class="folder-icon">📁</div><div class="more-wrap"><button class="icon-btn" data-action="menu" data-id="${id}" aria-label="Project options">⋯</button></div></div>
+        <h3 title="${esc(project.name)}">${esc(project.name || "Untitled Project")}</h3>
+        <div class="project-meta"><span>Project #${serial}</span><span>•</span><span>${countLines(project.html || "")} lines</span></div>
+        <div class="project-meta" style="margin-top:6px"><span>Created ${esc(dateLabel(project.createdAt))}</span></div>
+        <div class="project-bottom"><span class="status-pill ${status}" data-status-for="${id}"><i class="status-dot"></i>${blocked ? "Blocked" : "Active"}</span><span class="star-value">★ ${Number(project.star) || 0}/100</span></div>
+    <div class="card-actions">
+      <button class="secondary-btn" data-action="open-project" data-id="${id}">Open Project</button>
+      <button class="ghost-btn" data-action="access-timeline" data-id="${id}" title="Double-click to open Access Timeline">◷
+        Access Timeline</button>
+    </div>
+      </article>`;
+    }
+    function renderGrid(page) {
+      const isEdit = page === "editor";
+      const grid = $(isEdit ? "projectsGridEdit" : "projectsGridAll");
+      const search = $(isEdit ? "search-edit" : "search-all").value.trim().toLowerCase();
+      const sort = $(isEdit ? "sort-edit" : "sort-all").value;
+      const numbers = serialMap();
+      let list = state.projects.filter((p) => `${p.name || ""} ${p.slug || ""}`.toLowerCase().includes(search));
+      list = sortProjects(list, sort);
+      if (!list.length) {
+        grid.innerHTML = `<div class="empty-state"><div class="empty-icon">${search ? "⌕" : "📂"}</div><h3>${search ? "No matching project" : "No projects yet"}</h3><p>${search ? "Try another project name or change your search." : "Create your first single-file HTML project to get started."}</p>${search ? "" : `<button class="primary-btn" data-action="create-project">＋ Create Project</button>`}</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((p) => projectCard(p, numbers.get(p.id) || "—")).join("");
+    }
+      function renderAll() {
+      renderStats();
+      renderGrid("files");
+      renderGrid("editor");
+      
+      const panel = $("dashboardProjectTable");
+      if (panel && !panel.classList.contains("hidden")) {
+      renderDashboardProjects(panel.dataset.filter || "all");
+      }
+      }
+    function setPage(page) {
+      if (!pageInfo[page]) return;
+      document.querySelectorAll(".page").forEach((node) => node.classList.toggle("active", node.id === `page-${page}`));
+      document.querySelectorAll(".nav-link").forEach((node) => node.classList.toggle("active", node.dataset.page === page));
+      $("topPageTitle").textContent = pageInfo[page][0];
+      $("topPageSubtitle").textContent = pageInfo[page][1];
+      closeSidebar();
+      if (page === "files" || page === "editor") renderGrid(page);
+    }
+    function closeSidebar() { $("sidebar").classList.remove("open"); $("mobileOverlay").classList.remove("show"); }
+    function openModal(content, small = false) {
+      $("modalRoot").className = `modal${small ? " small" : ""}`;
+      $("modalRoot").innerHTML = content;
+      $("modalBackdrop").classList.add("show");
+    }
+    function closeModal() { $("modalBackdrop").classList.remove("show"); $("modalRoot").innerHTML = ""; state.currentDetailId = null; }
+    function historyEntries(project) {
+      const history = project.history || {};
+      return Object.entries(history).map(([key, entry]) => ({ key, ...(typeof entry === "number" ? { at: entry, action: "Updated" } : entry) }))
+        .sort((a, b) => (b.at || 0) - (a.at || 0));
+    }
+    function historyMarkup(project) {
+      const entries = historyEntries(project);
+      if (!entries.length) return `<div class="muted" style="font-size:10px">No edit history yet.</div>`;
+      return entries.map((entry) => `<div class="history-row"><span>${esc(entry.action || "Project updated")}</span><small>${esc(dateLabel(entry.at))}</small></div>`).join("");
+    }
+  function publicAccessFields(project) {
+  return {
+  name: project.name || "Untitled Project",
+  html: project.html || "",
+  expiresAt: project.expiresAt || null,
+  manualBlocked: !!project.manualBlocked,
+  unblockAt: project.unblockAt || null,
+  reblockAt: project.reblockAt || null,
+  updatedAt: project.updatedAt || project.createdAt || Date.now()
+  };
+  }
+    async function saveProjectFields(project, fields, actionLabel) {
+      if (!state.user) throw new Error("Please sign in again.");
+      const now = Date.now();
+      const historyKey = push(ref(state.db, `users/${state.user.uid}/projects/${project.id}/history`)).key;
+      const privateBase = `users/${state.user.uid}/projects/${project.id}`;
+      const publicBase = `publicProjects/${project.slug}`;
+      const patch = { ...fields, updatedAt: now };
+      const updates = {};
+      for (const [key, value] of Object.entries(patch)) updates[`${privateBase}/${key}`] = value === undefined ? null : value;
+      updates[`${privateBase}/history/${historyKey}`] = { at: now, action: actionLabel || "Project updated" };
+      const publicFields = publicAccessFields({ ...project, ...patch });
+      for (const [key, value] of Object.entries(publicFields)) updates[`${publicBase}/${key}`] = value === undefined ? null : value;
+      await update(ref(state.db), updates);
+      Object.assign(project, patch);
+      if (!project.history) project.history = {};
+      project.history[historyKey] = { at: now, action: actionLabel || "Project updated" };
+      renderAll();
+    }
+    function showCreateModal() {
+      const suggestedSlug = slugify("new-project");
+      openModal(`<div class="modal-header"><div><h2>Create new project</h2><p>Upload or paste one complete HTML file.</p></div><button class="icon-btn" data-action="close-modal" aria-label="Close">×</button></div>
+        <div class="modal-body"><div class="create-layout"><div>
+          <div class="field" style="margin-bottom:14px"><label for="newProjectName">Project name</label><input id="newProjectName" maxlength="70" placeholder="My Awesome Website" /></div>
+          <div class="field"><label for="htmlFileInput">Choose HTML file</label><input id="htmlFileInput" type="file" accept=".html,.htm,text/html" /></div>
+          <div class="code-toolbar"><span class="line-count" id="createLineCount">0 lines</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="ghost-btn" data-action="copy-create-code">Copy</button><button class="danger-btn" data-action="clear-create-code">Delete Code</button></div></div>
+          <textarea id="createCode" class="code-area" spellcheck="false" placeholder="Paste your complete single-file HTML code here..."></textarea>
+        </div><aside class="code-side-panel"><h4>Project link preview</h4><div><div class="eyebrow" style="margin-bottom:7px">Generated share URL</div><div class="domain-box" id="createDomainPreview" data-slug="${esc(suggestedSlug)}">${esc(shareUrl(suggestedSlug))}</div></div><div><div class="eyebrow" style="margin-bottom:7px">What gets uploaded</div><div class="helper-text">Your HTML is saved in Firebase. The share link loads this saved code in a sandboxed preview frame.</div></div></aside></div></div>
+        <div class="modal-footer"><button class="ghost-btn" data-action="close-modal">Cancel</button><button class="primary-btn" data-action="save-new-project">Done — Upload Project</button></div>`);
+      const name = $("newProjectName");
+      name.addEventListener("input", () => { const slug = slugify(name.value || "new-project"); $("createDomainPreview").dataset.slug = slug; $("createDomainPreview").textContent = shareUrl(slug); });
+      $("createCode").addEventListener("input", () => { $("createLineCount").textContent = `${countLines($("createCode").value)} lines`; });
+      $("htmlFileInput").addEventListener("change", async (event) => {
+        const file = event.target.files?.[0]; if (!file) return;
+        if (!/\.html?$/i.test(file.name) && file.type !== "text/html") { toast("Please select an .html file.", "error"); event.target.value = ""; return; }
+        try { $("createCode").value = await file.text(); $("createLineCount").textContent = `${countLines($("createCode").value)} lines`; toast("HTML file loaded into editor."); }
+        catch (error) { toast("Could not read this file.", "error"); }
+      });
+    }
+    async function createProject() {
+      const name = $("newProjectName")?.value.trim();
+      const html = $("createCode")?.value || "";
+      if (!name) { toast("Enter a project name first.", "error"); $("newProjectName")?.focus(); return; }
+      if (!html.trim()) { toast("Upload or paste your HTML code first.", "error"); $("createCode")?.focus(); return; }
+      if (html.length > 4_000_000) { toast("This file is too large for this starter setup (4 MB limit).", "error"); return; }
+      const button = $("modalRoot").querySelector('[data-action="save-new-project"]'); button.disabled = true; button.textContent = "Uploading...";
+      try {
+        const projectsRef = ref(state.db, `users/${state.user.uid}/projects`);
+        const id = push(projectsRef).key;
+        const baseSlug = $("createDomainPreview")?.dataset.slug || slugify(name);
+        let slug = baseSlug;
+        let suffix = 2;
+        while ((await get(ref(state.db, `publicProjects/${slug}`))).exists()) slug = `${baseSlug}-${suffix++}`;
+        if ($("createDomainPreview")) { $("createDomainPreview").dataset.slug = slug; $("createDomainPreview").textContent = shareUrl(slug); }
+        const now = Date.now();
+        const historyKey = push(ref(state.db, `users/${state.user.uid}/projects/${id}/history`)).key;
+          const project = { id, name, slug, html, createdAt: now, activeSince: now, updatedAt: now, star: 0, expiresAt: null,
+          manualBlocked: false, unblockAt: null,
+          history: { [historyKey]: { at: now, action: "Project created" } } };
+        const publicProject = { ownerUid: state.user.uid, ...publicAccessFields(project), createdAt: now };
+        const updates = {};
+        updates[`users/${state.user.uid}/projects/${id}`] = project;
+        updates[`publicProjects/${slug}`] = publicProject;
+        await update(ref(state.db), updates);
+        if (!state.projects.some((item) => item.id === id)) state.projects.push(project);
+        closeModal();
+        renderAll();
+        toast("Project uploaded successfully.");
+        showProjectDetails(id);
+      } catch (error) {
+        console.error(error);
+        toast(error.message || "Project upload failed. Check Firebase rules.", "error");
+        button.disabled = false; button.textContent = "Done — Upload Project";
+      }
+    }
+    function showProjectDetails(id) {
+      const project = state.projects.find((p) => p.id === id);
+      if (!project) { toast("Project not found.", "error"); return; }
+      state.currentDetailId = id;
+      const blocked = isBlocked(project);
+      openModal(`<div class="modal-header"><div><h2>${esc(project.name)}</h2><p>Project details • ${esc(project.slug)}</p></div><button class="icon-btn" data-action="close-modal" aria-label="Close">×</button></div>
+        <div class="modal-body"><div class="detail-head-actions"><span class="muted">${countLines(project.html || "")} lines · Created ${esc(dateLabel(project.createdAt))}</span><button class="secondary-btn" data-action="copy-project-url" data-id="${esc(id)}">Copy Domain</button><button class="ghost-btn" data-action="copy-detail-code" data-id="${esc(id)}">Copy Code</button></div>
+          <div class="details-grid"><div>
+            <div class="subpanel"><h3>HTML Code</h3><div class="code-toolbar"><span class="line-count" id="detailLineCount">${countLines(project.html || "")} lines</span><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="ghost-btn" data-action="toggle-code-edit">Edit Code</button><button class="danger-btn" data-action="delete-project-code">Delete Code</button></div></div>
+              <textarea id="detailCode" class="code-area" readonly spellcheck="false">${esc(project.html || "")}</textarea>
+              <div id="detailEditActions" class="hidden" style="display:flex;gap:8px;justify-content:flex-end;margin-top:9px"><button class="ghost-btn" data-action="cancel-code-edit">Cancel</button><button class="primary-btn" data-action="save-code-edit">Save Code</button></div>
+            </div>
+            <div class="subpanel"><h3>Edit history</h3><div class="helper-text" style="margin:0 0 10px">Saved dates and times only — previous code is not displayed here.</div><div class="history-list" id="historyList">${historyMarkup(project)}</div></div>
+          </div><div>
+            <div class="subpanel"><h3>Share URL</h3><div class="domain-box">${esc(shareUrl(project.slug))}</div><div class="helper-text">Renaming the folder does not change its existing share URL.</div><button class="secondary-btn" style="width:100%;margin-top:11px" data-action="copy-project-url" data-id="${esc(id)}">Copy Share URL</button></div>
+          </div></div>
+        </div><div class="modal-footer"><button class="ghost-btn" data-action="close-modal">Done</button></div>`);
+      $("detailCode").addEventListener("input", () => { $("detailLineCount").textContent = `${countLines($("detailCode").value)} lines`; });
+    }
+        function showAccessTimeline(id) {
+        const project = state.projects.find((p) => p.id === id);
+        
+        if (!project) {
+        toast("Project not found.", "error");
+        return;
+        }
+        
+        const blocked = isBlocked(project);
+        
+        state.currentDetailId = id;
+        
+        openModal(`
+        <div class="modal-header">
+          <div>
+            <h2>◷ Access Timeline</h2>
+            <p>${esc(project.name)} • Manage project availability</p>
+          </div>
+          <button class="icon-btn" data-action="close-modal">×</button>
+        </div>
+        
+        <div class="modal-body">
+          <div class="subpanel">
+        
+            <h3>Project Access Settings</h3>
+        
+            <div class="access-grid">
+        
+              <div class="field">
+                <label for="manualBlockInput">Main Project Status</label>
+        
+                <select id="manualBlockInput">
+                  <option value="blocked" ${blocked ? "selected" : "" }>
+                    Blocked
+                  </option>
+        
+                  <option value="unblocked" ${!blocked ? "selected" : "" }>
+                    Unblocked
+                  </option>
+                </select>
+              </div>
+        
+              <div id="blockedSchedule" style="display:${blocked ? " grid" : "none" };gap:12px">
+        
+                <div class="field">
+                  <label for="unblockInput">
+                    Automatically Unblock At
+                  </label>
+        
+                  <input id="unblockInput" type="datetime-local" value="${esc(toLocalInput(project.unblockAt))}" />
+                </div>
+        
+                <div class="field">
+                  <label for="reblockInput">
+                    Automatically Block Again At
+                  </label>
+        
+                  <input id="reblockInput" type="datetime-local" value="${esc(toLocalInput(project.reblockAt))}" />
+                </div>
+        
+              </div>
+        
+              <div id="unblockedSchedule" style="display:${blocked ? " none" : "grid" };gap:12px">
+        
+                <div class="field">
+                  <label for="expiryInput">
+                    Automatically Block At
+                  </label>
+        
+                  <input id="expiryInput" type="datetime-local" value="${esc(toLocalInput(project.expiresAt))}" />
+                </div>
+        
+              </div>
+        
+              <div class="helper-text">
+                Main status works immediately.
+                Date and time settings are optional.
+                Leave the schedule empty to keep the selected status
+                until you change it manually.
+              </div>
+        
+              <div>
+                <span class="status-pill ${blocked ? " blocked" : "active" }">
+                  <i class="status-dot"></i>
+                  ${blocked ? "Currently Blocked" : "Currently Unblocked"}
+                </span>
+              </div>
+        
+              <button class="primary-btn" style="width:100%" data-action="save-access" data-id="${esc(id)}">
+                Save Access Settings
+              </button>
+        
+            </div>
+          </div>
+        </div>
+        
+        <div class="modal-footer">
+          <button class="ghost-btn" data-action="close-modal">
+            Done
+          </button>
+        </div>
+        `, true);
+        
+        $("manualBlockInput").addEventListener("change", () => {
+        
+        const isNowBlocked = $("manualBlockInput").value === "blocked";
+        
+        $("blockedSchedule").style.display =
+        isNowBlocked ? "grid" : "none";
+        
+        $("unblockedSchedule").style.display =
+        isNowBlocked ? "none" : "grid";
+        
+        });
+        }
+    function showRenameDialog(id) {
+      const p = state.projects.find((x) => x.id === id); if (!p) return;
+      openModal(`<div class="modal-header"><div><h2>Rename project</h2><p>The share URL slug will stay the same.</p></div><button class="icon-btn" data-action="close-modal">×</button></div><div class="modal-body"><div class="field"><label for="renameInput">New project name</label><input id="renameInput" maxlength="70" value="${esc(p.name)}" /></div></div><div class="modal-footer"><button class="ghost-btn" data-action="close-modal">Cancel</button><button class="primary-btn" data-action="save-rename" data-id="${esc(id)}">Save Name</button></div>`, true);
+    }
+    function showRatingDialog(id) {
+      const p = state.projects.find((x) => x.id === id); if (!p) return;
+      openModal(`<div class="modal-header"><div><h2>Project star ranking</h2><p>${esc(p.name)}</p></div><button class="icon-btn" data-action="close-modal">×</button></div><div class="modal-body"><div class="rating-control"><input id="ratingSlider" type="range" min="0" max="100" step="1" value="${Number(p.star) || 0}" /><output id="ratingOutput">${Number(p.star) || 0}/100</output></div><div class="helper-text">Set a ranking from 0 to 100. Higher-rated projects appear first when “Star ranking” is selected.</div></div><div class="modal-footer"><button class="ghost-btn" data-action="close-modal">Cancel</button><button class="primary-btn" data-action="save-rating" data-id="${esc(id)}">Save Rating</button></div>`, true);
+      $("ratingSlider").addEventListener("input", () => { $("ratingOutput").textContent = `${$("ratingSlider").value}/100`; });
+    }
+    async function saveRename(id) {
+      const p = state.projects.find((x) => x.id === id); const name = $("renameInput")?.value.trim();
+      if (!p || !name) { toast("Enter a project name.", "error"); return; }
+      try { await saveProjectFields(p, { name }, "Project renamed"); closeModal(); toast("Project renamed."); }
+      catch (error) { toast(error.message || "Rename failed.", "error"); }
+    }
+    async function deleteProject(id) {
+      const p = state.projects.find((x) => x.id === id); if (!p) return;
+      if (!window.confirm(`Delete “${p.name}”? Its share URL will stop working and this cannot be undone.`)) return;
+      try {
+        const updates = {};
+        updates[`users/${state.user.uid}/projects/${id}`] = null;
+        updates[`publicProjects/${p.slug}`] = null;
+        await update(ref(state.db), updates);
+        closeModal(); renderAll(); toast("Project deleted.");
+      } catch (error) { toast(error.message || "Could not delete project.", "error"); }
+    }
+    async function saveAccess(id) {
+      const p = state.projects.find((x) => x.id === id);
+      if (!p) return;
+
+      const manualBlocked = $("manualBlockInput").value === "blocked";
+      let expiresAt = null;
+      let unblockAt = null;
+      let reblockAt = null;
+      let activeSince = manualBlocked ? null : Date.now();
+      const now = Date.now();
+
+      if (manualBlocked) {
+        unblockAt = fromLocalInput($("unblockInput").value);
+        reblockAt = fromLocalInput($("reblockInput").value);
+
+        if (unblockAt && unblockAt <= now) {
+          toast("Choose a future automatic unblock time.", "error");
+          return;
+        }
+        if (reblockAt && reblockAt <= now) {
+          toast("Choose a future automatic block time.", "error");
+          return;
+        }
+        if (reblockAt && !unblockAt) {
+          toast("Set the automatic unblock time before setting automatic block again.", "error");
+          return;
+        }
+        if (unblockAt && reblockAt && reblockAt <= unblockAt) {
+          toast("Automatic block again time must be after the unblock time.", "error");
+          return;
+        }
+      } else {
+        expiresAt = fromLocalInput($("expiryInput").value);
+        if (expiresAt && expiresAt <= now) {
+          toast("Choose a future automatic block time.", "error");
+          return;
+        }
+      }
+
+      try {
+        await saveProjectFields(
+          p,
+               { expiresAt, manualBlocked, unblockAt, reblockAt, activeSince },
+          "Access settings changed"
+        );
+        showAccessTimeline(id);
+        toast("Access timeline saved successfully.");
+      } catch (error) {
+        console.error("Access Timeline Error:", error);
+        toast(error.message || "Could not save access settings.", "error");
+      }
+    }
+    async function saveCodeEdit() {
+      const id = state.currentDetailId; const p = state.projects.find((x) => x.id === id); if (!p) return;
+      const html = $("detailCode").value;
+      if (html.length > 4_000_000) { toast("This file is too large for this starter setup (4 MB limit).", "error"); return; }
+      try { await saveProjectFields(p, { html }, "HTML code edited"); showProjectDetails(id); toast("Code saved. Edit time added to history."); }
+      catch (error) { toast(error.message || "Could not save code.", "error"); }
+    }
+    async function deleteProjectCode() {
+      const id = state.currentDetailId; const p = state.projects.find((x) => x.id === id); if (!p) return;
+      if (!window.confirm("Delete the HTML code from this project? The folder will remain, but its public preview will not run.")) return;
+      try { await saveProjectFields(p, { html: "" }, "HTML code deleted"); showProjectDetails(id); toast("Project code deleted."); }
+      catch (error) { toast(error.message || "Could not delete code.", "error"); }
+    }
+
+    async function handleAction(button) {
+      const action = button.dataset.action; const id = button.dataset.id;
+      if (action === "create-project") showCreateModal();
+      else if (action === "close-modal") closeModal();
+      else if (action === "save-new-project") await createProject();
+      else if (action === "copy-create-code") await copyText($("createCode")?.value || "", "HTML code copied");
+      else if (action === "clear-create-code") { if ($("createCode")) { $("createCode").value = ""; $("createLineCount").textContent = "0 lines"; } }
+      else if (action === "open-project" || action === "access-project") showProjectDetails(id);
+      else if (action === "menu") {
+        const card = button.closest(".project-card"); const existing = card.querySelector(".card-menu");
+        document.querySelectorAll(".card-menu").forEach((n) => n.remove());
+        if (existing) return;
+        const menu = document.createElement("div"); menu.className = "card-menu";
+        menu.innerHTML = `<button data-action="rename-project" data-id="${esc(id)}">✎ &nbsp; Rename</button><button data-action="rate-project" data-id="${esc(id)}">★ &nbsp; Set star rating</button><button class="danger-item" data-action="delete-project" data-id="${esc(id)}">⌫ &nbsp; Delete project</button>`;
+        button.closest(".more-wrap").appendChild(menu);
+      }
+      else if (action === "rename-project") showRenameDialog(id);
+      else if (action === "rate-project") showRatingDialog(id);
+      else if (action === "delete-project") await deleteProject(id);
+      else if (action === "save-rename") await saveRename(id);
+      else if (action === "save-rating") {
+        const p = state.projects.find((x) => x.id === id); if (!p) return;
+        try { await saveProjectFields(p, { star: Number($("ratingSlider").value) }, "Star ranking changed"); closeModal(); toast("Star ranking saved."); }
+        catch (error) { toast(error.message || "Could not save ranking.", "error"); }
+      }
+      else if (action === "copy-project-url") { const p = state.projects.find((x) => x.id === id); if (p) await copyText(shareUrl(p.slug), "Share URL copied"); }
+      else if (action === "copy-detail-code") { const p = state.projects.find((x) => x.id === id); if (p) await copyText(p.html || "", "HTML code copied"); }
+      else if (action === "toggle-code-edit") {
+        const area = $("detailCode"); area.readOnly = false; area.focus(); $("detailEditActions").classList.remove("hidden"); button.textContent = "Editing..."; button.disabled = true;
+      }
+      else if (action === "cancel-code-edit") showProjectDetails(state.currentDetailId);
+      else if (action === "save-code-edit") await saveCodeEdit();
+      else if (action === "delete-project-code") await deleteProjectCode();
+      else if (action === "access-timeline") showAccessTimeline(id);
+      else if (action === "save-access") await saveAccess(id);
+    }
+
+    function renderPublicRoute(slug) {
+      if (publicRouteTimer) { clearTimeout(publicRouteTimer); publicRouteTimer = null; }
+      if (publicUnsubscribe) { publicUnsubscribe(); publicUnsubscribe = null; }
+      $("loginScreen").classList.add("hidden"); $("appShell").classList.add("hidden"); $("publicShell").classList.remove("hidden");
+      $("publicLoading").classList.remove("hidden"); $("publicBlocked").classList.add("hidden"); $("publicFrameWrap").classList.add("hidden");
+    $("publicFrame").srcdoc = "";
+    try {
+    publicUnsubscribe = onValue(ref(state.db, `publicProjects/${slug}`), (snapshot) => {
+          if (lastPublicSlug !== slug) return;
+          if (publicRouteTimer) { clearTimeout(publicRouteTimer); publicRouteTimer = null; }
+          if (!snapshot.exists()) {
+            $("publicLoading").classList.add("hidden"); $("publicFrame").srcdoc = "";
+            $("publicBlockedText").textContent = "This share link does not exist, or the project has been deleted.";
+            $("publicBlocked").classList.remove("hidden"); return;
+          }
+          const project = snapshot.val();
+          const now = Date.now();
+        
+        const blocked = isBlocked(project, now);
+        
+        const transitions = (
+        project.manualBlocked
+        ? [project.unblockAt, project.reblockAt]
+        : [project.expiresAt]
+        )
+        .map(Number)
+        .filter((t) => Number.isFinite(t) && t > now);
+        
+        if (transitions.length) {
+        
+        const nextTransition = Math.min(...transitions);
+        
+        publicRouteTimer = window.setTimeout(
+        () => renderPublicRoute(slug),
+        Math.min(nextTransition - now + 1000, 2147000000)
+        );
+        
+        }
+        
+        $("publicLoading").classList.add("hidden");
+        
+        if (blocked) {
+        
+        $("publicFrame").srcdoc = "";
+        
+        $("publicBlockedText").textContent =
+        !project.manualBlocked &&
+        project.expiresAt &&
+        now >= Number(project.expiresAt)
+        ? "The access end date and time for this project has passed. Please contact the project owner."
+        : "The owner has temporarily paused access to this project.";
+        
+        $("publicBlocked").classList.remove("hidden");
+        $("publicFrameWrap").classList.add("hidden");
+        
+        return;
+        }
+          if (!project.html) {
+            $("publicFrame").srcdoc = "";
+            $("publicBlockedText").textContent = "The project folder exists, but its HTML code has been removed.";
+            $("publicBlocked").classList.remove("hidden"); $("publicFrameWrap").classList.add("hidden"); return;
+          }
+          $("publicBlocked").classList.add("hidden");
+          $("publicFrame").srcdoc = project.html;
+          $("publicFrameWrap").classList.remove("hidden");
+        }, (error) => {
+          console.error(error);
+          if (lastPublicSlug !== slug) return;
+          $("publicLoading").classList.add("hidden"); $("publicFrame").srcdoc = "";
+          $("publicBlockedText").textContent = "The preview could not be loaded. Check the Firebase Realtime Database read rules for publicProjects.";
+          $("publicBlocked").classList.remove("hidden");
+        });
+      } catch (error) {
+        console.error(error);
+        $("publicLoading").classList.add("hidden");
+        $("publicBlockedText").textContent = "The preview could not be loaded. Check the Firebase Realtime Database read rules for publicProjects.";
+        $("publicBlocked").classList.remove("hidden");
+      }
+    }
+    let lastPublicSlug = null;
+    function routeHash() {
+      const raw = decodeURIComponent(window.location.hash.replace(/^#\/?/, "").split("?")[0] || "").trim();
+      const slug = raw && /^[a-zA-Z0-9_-]{1,90}$/.test(raw) ? raw : "";
+      if (slug) {
+        if (lastPublicSlug !== slug) { lastPublicSlug = slug; renderPublicRoute(slug); }
+        return;
+      }
+      lastPublicSlug = null;
+      if (publicRouteTimer) { clearTimeout(publicRouteTimer); publicRouteTimer = null; }
+      if (publicUnsubscribe) { publicUnsubscribe(); publicUnsubscribe = null; }
+      $("publicShell").classList.add("hidden");
+      if (state.user) { $("loginScreen").classList.add("hidden"); $("appShell").classList.remove("hidden"); }
+      else { $("appShell").classList.add("hidden"); $("loginScreen").classList.remove("hidden"); }
+    }
+    function subscribeProjects(user) {
+      if (state.unsubscribeProjects) state.unsubscribeProjects();
+      state.unsubscribeProjects = onValue(ref(state.db, `users/${user.uid}/projects`), (snapshot) => {
+        const value = snapshot.val() || {};
+        state.projects = Object.entries(value).map(([id, project]) => ({ ...project, id })).filter((p) => p.slug);
+        renderAll();
+      }, (error) => { console.error(error); toast("Could not load projects. Check your database rules.", "error"); });
+    }
+
+// UI event wiring
+document.addEventListener("click", async (event) => {
+const button = event.target.closest("button[data-action]");
+if (button) { event.preventDefault(); await handleAction(button); return; }
+
+const statCard = event.target.closest("[data-stat-filter]");
+if (statCard) {
+const panel = $("dashboardProjectTable");
+const filter = statCard.dataset.statFilter;
+
+if (!panel.classList.contains("hidden") && panel.dataset.filter === filter) {
+panel.classList.add("hidden");
+} else {
+renderDashboardProjects(filter);
+}
+return;
+}
+
+if (!event.target.closest(".more-wrap")) {
+document.querySelectorAll(".card-menu").forEach((n) => n.remove());
+}
+});
+      document.querySelectorAll(".nav-link").forEach((button) => button.addEventListener("click", () =>
+      setPage(button.dataset.page)));
+            
+      $("menuToggle").addEventListener("click", () => { $("sidebar").classList.add("open");
+      $("mobileOverlay").classList.add("show"); });
+    $("mobileOverlay").addEventListener("click", closeSidebar);
+    $("modalBackdrop").addEventListener("click", (event) => { if (event.target === $("modalBackdrop")) closeModal(); });
+    $("search-all").addEventListener("input", () => renderGrid("files"));
+    $("search-edit").addEventListener("input", () => renderGrid("editor"));
+    $("sort-all").addEventListener("change", () => renderGrid("files"));
+    $("sort-edit").addEventListener("change", () => renderGrid("editor"));
+    [$("projectsGridAll"), $("projectsGridEdit")].forEach((grid) => grid.addEventListener("dblclick", (event) => {
+      const card = event.target.closest("[data-project-card]"); if (card && !event.target.closest("button")) showProjectDetails(card.dataset.projectId);
+      }));
+      $("logoutButton").addEventListener("click", async () => { try { await signOut(state.auth); } catch (error) {
+      toast(error.message, "error"); } });
+      $("loginForm").addEventListener("submit", async (event) => {
+      event.preventDefault(); $("loginError").textContent = "";
+      const email = $("loginEmail").value.trim(); const password = $("loginPassword").value;
+      const button = $("loginButton"); button.disabled = true; button.textContent = "Signing in...";
+      try { await signInWithEmailAndPassword(state.auth, email, password); $("loginPassword").value = ""; }
+      catch (error) {
+        const messages = { "auth/invalid-credential": "Incorrect ID or password.", "auth/user-not-found": "This ID is not registered in Firebase Authentication.", "auth/wrong-password": "Incorrect ID or password.", "auth/too-many-requests": "Too many attempts. Try again later.", "auth/network-request-failed": "Network error. Check your internet connection." };
+        $("loginError").textContent = messages[error.code] || error.message || "Sign in failed.";
+      } finally { button.disabled = false; button.innerHTML = "Sign in <span>→</span>"; }
+    });
+    window.addEventListener("hashchange", routeHash);
+    window.addEventListener("keydown", (event) => { if (event.key === "Escape") { closeModal(); closeSidebar(); } });
+    window.setInterval(() => {
+      if (state.user) {
+        renderStats();
+        document.querySelectorAll("[data-status-for]").forEach((node) => {
+          const p = state.projects.find((x) => x.id === node.dataset.statusFor); if (!p) return;
+          const blocked = isBlocked(p); node.className = `status-pill ${blocked ? "blocked" : "active"}`; node.innerHTML = `<i class="status-dot"></i>${blocked ? "Blocked" : "Active"}`;
+        });
+      }
+    }, 30000);
+
+    try {
+      state.app = initializeApp(firebaseConfig);
+      state.auth = getAuth(state.app);
+      state.db = getDatabase(state.app);
+      onAuthStateChanged(state.auth, (user) => {
+        state.user = user;
+        if (user) {
+          $("sidebarEmail").textContent = user.email || "Workspace owner";
+          subscribeProjects(user);
+        } else {
+          if (state.unsubscribeProjects) state.unsubscribeProjects();
+          state.unsubscribeProjects = null; state.projects = [];
+        }
+        routeHash(); renderAll();
+      });
+      routeHash();
+    } catch (error) {
+      console.error(error);
+      $("loginError").textContent = "Firebase could not initialize. Check the Firebase configuration and internet connection.";
+    }
+  </script>
+</body>
+</html>
